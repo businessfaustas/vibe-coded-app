@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { View } from 'react-native';
 import { ExerciseCard } from '../../src/components/ExerciseCard';
 import { HighlightWord } from '../../src/components/HighlightWord';
@@ -7,8 +6,9 @@ import { PressableScale } from '../../src/components/PressableScale';
 import { Screen } from '../../src/components/Screen';
 import { SectionLabel } from '../../src/components/SectionLabel';
 import { Text } from '../../src/components/Text';
-import { areaTitle, getExercise, getRoutine, KINDS, totalMinutes } from '../../src/data/catalog';
+import { configMeta, focusTitle, getExercise, KINDS } from '../../src/data/catalog';
 import type { Exercise } from '../../src/data/types';
+import { openCoach, openExercise } from '../../src/lib/nav';
 import { useAppStore } from '../../src/store/useAppStore';
 import { colors, radius } from '../../src/theme';
 
@@ -36,23 +36,22 @@ export default function Saved() {
 
       <SectionLabel title="Recent" />
       {recent.length === 0 ? (
-        <Empty title="No routines yet" body="Finish a warm-up and it lands here." />
+        <Empty title="No workouts yet" body="Start one and it lands here, ready to run again." />
       ) : (
         <View style={{ gap: 8 }}>
           {recent.map((r) => {
-            const list = getRoutine(r.kind, r.area);
             const k = KINDS[r.kind];
             return (
               <PressableScale
-                key={`${r.kind}-${r.area}`}
-                onPress={() => router.push({ pathname: '/routine', params: { kind: r.kind, area: r.area } })}
-                accessibilityLabel={`${k.title} ${areaTitle(r.area)}`}
+                key={`${r.kind}-${r.focus}`}
+                onPress={() => openCoach(r)}
+                accessibilityLabel={`${k.title} ${focusTitle(r.kind, r.focus)}`}
                 style={{ flexDirection: 'row', alignItems: 'center', minHeight: 64, borderRadius: radius.card, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.hairline, overflow: 'hidden' }}
               >
                 <View style={{ width: 8, alignSelf: 'stretch', backgroundColor: k.color }} />
                 <View style={{ flex: 1, padding: 12 }}>
-                  <Text variant="h2" style={{ fontSize: 24, lineHeight: 24 }}>{areaTitle(r.area)}</Text>
-                  <Text variant="caption" color={colors.mutedText}>{k.title} · {list.length} moves · {totalMinutes(list)} min</Text>
+                  <Text variant="h2" style={{ fontSize: 24, lineHeight: 24 }}>{focusTitle(r.kind, r.focus)}</Text>
+                  <Text variant="caption" color={colors.mutedText}>{k.short} · {configMeta(r)}</Text>
                 </View>
                 <ArrowRight size={20} color={colors.ink} style={{ marginRight: 16 }} />
               </PressableScale>
@@ -70,11 +69,11 @@ export default function Saved() {
             {favs.map((e, i) => (
               <ExerciseCard
                 key={e.id}
-                exercise={e}
+                slot={{ exercise: e, work: e.cats[0] === 'yoga' ? 60 : 45, rest: 0 }}
                 index={i}
                 favorite
                 onToggleFavorite={() => toggleFavorite(e.id)}
-                onPress={() => router.push({ pathname: '/player', params: { ids: e.id } })}
+                onPress={() => openExercise(e.id, e.cats[0])}
               />
             ))}
           </View>

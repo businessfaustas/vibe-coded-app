@@ -17,10 +17,10 @@ export const COACH_LINES: string[] = [
 ];
 
 export const WHY_PRIME: { title: string; body: string }[] = [
-  { title: 'Wake the joints', body: 'Ankles, hips and shoulders move better once they have been through a few easy reps.' },
-  { title: 'Rehearse the pattern', body: 'Practice the movement at low effort so the heavy version feels familiar.' },
-  { title: 'Ramp up gradually', body: 'Raise your heart rate and body temperature before you ask for a hard effort.' },
-  { title: 'Stop when it hurts', body: 'Prep should feel easy. Sharp pain means stop and check with a professional.' },
+  { title: 'Pick your move', body: 'Home, gym, warm-up or yoga. One tap.' },
+  { title: 'Set the intensity and time', body: 'Easy, Medium or Hard. 10, 15 or 30 minutes.' },
+  { title: 'Follow the coach', body: 'A timer, a spoken cue for every exercise, and a note on the common mistake.' },
+  { title: 'Stop when it hurts', body: 'Effort should feel hard, not painful. Sharp pain means stop and check with a professional.' },
 ];
 
 export const dayIndex = (d = new Date()) => Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000);

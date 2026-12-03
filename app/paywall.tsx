@@ -15,7 +15,7 @@ import { select, success } from '../src/lib/haptics';
 import { purchases, type PlanId } from '../src/services/purchases';
 import { colors, radius } from '../src/theme';
 
-const PERKS = ['All home workouts', 'Every future routine', 'Support the app'];
+const PERKS = ['All gym workouts', 'Every future workout', 'Support the app'];
 
 export default function Paywall() {
   const insets = useSafeAreaInsets();

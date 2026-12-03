@@ -24,6 +24,12 @@ export {
   User,
   Warning,
   BookmarkSimple,
+  FlowerLotus,
+  MusicNotes,
+  PersonSimpleRun,
+  SlidersHorizontal,
+  SpeakerHigh,
+  SpeakerSlash,
   Wind,
   X,
 } from 'phosphor-react-native';

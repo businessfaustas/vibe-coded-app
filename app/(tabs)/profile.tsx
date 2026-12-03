@@ -45,7 +45,7 @@ export default function Profile() {
     setRestoring(true);
     const r = await purchases.restore();
     setRestoring(false);
-    Alert.alert(r.ok ? 'Restored' : 'Nothing to restore', r.ok ? 'PRIMER Pro is active.' : r.error);
+    Alert.alert(r.ok ? 'Restored' : 'Nothing to restore', r.ok ? 'Pro is active.' : r.error);
   };
 
   return (
@@ -82,12 +82,12 @@ export default function Profile() {
         {isPro ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: radius.card, backgroundColor: colors.lime }}>
             <Crown size={28} color={colors.ink} weight="fill" />
-            <Text variant="h2">{APP_NAME} Pro is on</Text>
+            <Text variant="h2">Pro is on</Text>
           </View>
         ) : (
           <View style={{ padding: 16, borderRadius: radius.card, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.hairline, gap: 12 }}>
-            <Text variant="h2">Unlock home workouts</Text>
-            <Text variant="body" color={colors.mutedText}>Warm-ups and cool-downs stay free.</Text>
+            <Text variant="h2">Unlock gym workouts</Text>
+            <Text variant="body" color={colors.mutedText}>Home, warm-ups and yoga stay free.</Text>
             <Button label="See Pro" onPress={() => router.push('/paywall')} />
           </View>
         )}

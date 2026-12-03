@@ -7,12 +7,11 @@ import { CourtLines } from '../src/components/CourtLines';
 import { Disc } from '../src/components/Disc';
 import { ArrowCounterClockwise, House } from '../src/components/Icon';
 import { Text } from '../src/components/Text';
+import { fmtClock } from '../src/data/session';
 import { success } from '../src/lib/haptics';
-import { parseArea, parseKind, parseString } from '../src/lib/params';
+import { parseConfig, parseString } from '../src/lib/params';
 import { useAppStore } from '../src/store/useAppStore';
 import { colors, radius, SCREEN_PADDING } from '../src/theme';
-
-const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 export default function Done() {
   const p = useLocalSearchParams<Record<string, string>>();
@@ -21,27 +20,22 @@ export default function Done() {
   const seconds = Number(parseString(p.seconds) ?? 0) || 0;
   const done = Number(parseString(p.done) ?? 0) || 0;
   const total = Number(parseString(p.total) ?? 0) || 0;
-  const kind = parseKind(p.kind) ?? 'warmup';
-  const area = parseArea(p.area) ?? 'legs';
+  const config = parseConfig(p);
+  const ids = parseString(p.ids);
   const logged = useRef(false);
 
   useEffect(() => {
     if (logged.current) return;
     logged.current = true;
     success();
-    if (done > 0) addSession({ at: Date.now(), seconds, completed: done, kind, area });
-  }, [addSession, area, done, kind, seconds]);
+    if (done > 0) addSession({ at: Date.now(), seconds, completed: done, ...config });
+  }, [addSession, config, done, seconds]);
 
   const goHome = () => {
     if (router.canDismiss()) router.dismissAll();
     router.replace('/');
   };
-
-  const repeat = () => {
-    const ids = parseString(p.ids);
-    const diff = parseString(p.diff);
-    router.replace({ pathname: '/player', params: ids ? { ids } : { kind, area, diff: diff ?? '' } });
-  };
+  const repeat = () => router.replace({ pathname: '/player', params: ids ? { ids } : { kind: config.kind, focus: config.focus, level: config.level, min: String(config.minutes) } });
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.forest, paddingTop: insets.top + 24, paddingBottom: insets.bottom + 16, paddingHorizontal: SCREEN_PADDING, overflow: 'hidden' }}>
@@ -49,21 +43,17 @@ export default function Done() {
       <Disc size={260} color={colors.lime} style={{ right: -130, top: 40 }} />
 
       <View style={{ marginTop: 48 }}>
-        <Text variant="hero" color={colors.white} style={{ fontSize: 64, lineHeight: 60 }}>
-          Primed.
-        </Text>
-        <Text variant="hero" color={colors.lime} style={{ fontSize: 64, lineHeight: 60 }}>
-          Go lift.
-        </Text>
+        <Text variant="hero" color={colors.white} style={{ fontSize: 64, lineHeight: 60 }}>{done === 0 ? 'Ended' : 'Nice'}</Text>
+        <Text variant="hero" color={colors.lime} style={{ fontSize: 64, lineHeight: 60 }}>{done === 0 ? 'Early.' : 'Work.'}</Text>
       </View>
 
       <View style={{ flexDirection: 'row', gap: 12, marginTop: 40 }}>
         <View style={{ flex: 3, backgroundColor: colors.card, borderRadius: radius.card, padding: 16 }}>
           <Text variant="label" color={colors.mutedText}>Time</Text>
-          <Text variant="hero" style={{ fontSize: 56, lineHeight: 54, marginTop: 8 }}>{mmss(seconds)}</Text>
+          <Text variant="hero" style={{ fontSize: 56, lineHeight: 54, marginTop: 8 }}>{fmtClock(seconds)}</Text>
         </View>
         <View style={{ flex: 2, backgroundColor: colors.cobalt, borderRadius: radius.card, padding: 16 }}>
-          <Text variant="label" color={colors.onDarkMuted}>Moves</Text>
+          <Text variant="label" color={colors.onDarkMuted}>Exercises</Text>
           <Text variant="hero" color={colors.white} style={{ fontSize: 56, lineHeight: 54, marginTop: 8 }}>
             {done}<Text variant="h2" color={colors.onDarkMuted}>/{total}</Text>
           </Text>

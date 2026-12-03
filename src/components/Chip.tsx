@@ -7,9 +7,10 @@ interface Props {
   label: string;
   active: boolean;
   onPress: () => void;
+  compact?: boolean;
 }
 
-export function Chip({ label, active, onPress }: Props) {
+export function Chip({ label, active, onPress, compact }: Props) {
   return (
     <PressableScale
       haptic={false}
@@ -18,9 +19,10 @@ export function Chip({ label, active, onPress }: Props) {
         onPress();
       }}
       accessibilityState={{ selected: active }}
+      hitSlop={compact ? 6 : 0}
       style={{
-        minHeight: HIT - 4,
-        paddingHorizontal: 16,
+        minHeight: compact ? 32 : HIT - 4,
+        paddingHorizontal: compact ? 10 : 16,
         borderRadius: radius.chip,
         justifyContent: 'center',
         backgroundColor: active ? colors.forest : colors.card,
@@ -28,7 +30,7 @@ export function Chip({ label, active, onPress }: Props) {
         borderColor: active ? colors.forest : colors.hairline,
       }}
     >
-      <Text variant="label" color={active ? colors.lime : colors.ink}>
+      <Text variant="label" color={active ? colors.lime : colors.ink} style={compact ? { fontSize: 11 } : undefined}>
         {label}
       </Text>
     </PressableScale>

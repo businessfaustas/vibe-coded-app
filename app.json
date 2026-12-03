@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "PRIMER",
-    "slug": "primer",
-    "scheme": "primer",
+    "name": "SIMPLY MOVE",
+    "slug": "simply-move",
+    "scheme": "simplymove",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",

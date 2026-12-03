@@ -1,11 +1,10 @@
-import { router } from 'expo-router';
 import { View } from 'react-native';
 import { WEEKLY_GOAL } from '../constants';
-import { amountLabel, areaTitle, KINDS } from '../data/catalog';
+import { focusTitle, KINDS } from '../data/catalog';
+import { openCoach, openExercise } from '../lib/nav';
 import { dayIndex } from '../data/coach';
 import { EXERCISES } from '../data/exercises';
 import { dayLabel, last7Days, mmss, mondayOf, sessionsSince, totals } from '../lib/stats';
-import { openExercise } from '../lib/nav';
 import type { SessionLog } from '../store/useAppStore';
 import { colors, radius } from '../theme';
 import { DifficultyDots } from './ExerciseCard';
@@ -34,7 +33,7 @@ export function ProgressCard({ sessions }: { sessions: SessionLog[] }) {
             {left === 0 ? 'Goal hit.' : `${left} to go`}
           </Text>
           <Text variant="body" color={colors.onDarkMuted}>
-            {left === 0 ? 'Nice. Anything extra is a bonus.' : `Prime ${WEEKLY_GOAL} times this week.`}
+            {left === 0 ? 'Nice. Anything extra is a bonus.' : `Train ${WEEKLY_GOAL} times this week.`}
           </Text>
         </View>
       </View>
@@ -89,22 +88,18 @@ export function WeekChart({ sessions }: { sessions: SessionLog[] }) {
 /** One exercise per day, with its coaching cue and the common mistake. */
 export function MoveOfTheDay() {
   const ex = EXERCISES[dayIndex() % EXERCISES.length];
-  const k = KINDS[ex.kind];
+  const k = KINDS[ex.cats[0]];
   return (
     <PressableScale
-      onPress={() => openExercise(ex.id, ex.kind)}
+      onPress={() => openExercise(ex.id, ex.cats[0])}
       accessibilityLabel={`Move of the day: ${ex.name}`}
       style={{ borderRadius: radius.card, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.hairline, overflow: 'hidden' }}
     >
       <View style={{ flexDirection: 'row' }}>
         <ExerciseMedia exercise={ex} compact style={{ width: 120, minHeight: 148 }} />
         <View style={{ flex: 1, padding: 16, gap: 6 }}>
-          <Text variant="label" color={colors.mutedText} style={{ fontSize: 11 }}>{k.title} · {ex.areas.map(areaTitle).join(', ')}</Text>
+          <Text variant="label" color={colors.mutedText} style={{ fontSize: 11 }}>{k.short}</Text>
           <Text variant="h2" style={{ fontSize: 26, lineHeight: 25 }} numberOfLines={2}>{ex.name}</Text>
-          <Text variant="bodyStrong">
-            {amountLabel(ex)}
-            {ex.perSide ? <Text variant="caption" color={colors.mutedText}> each</Text> : null}
-          </Text>
           <DifficultyDots level={ex.difficulty} />
         </View>
       </View>
@@ -133,14 +128,14 @@ export function RecentWorkouts({ sessions }: { sessions: SessionLog[] }) {
         return (
           <PressableScale
             key={s.at}
-            onPress={() => router.push({ pathname: '/routine', params: { kind: s.kind, area: s.area } })}
-            accessibilityLabel={`${k.title} ${areaTitle(s.area)}, ${s.completed} moves, ${mmss(s.seconds)}`}
+            onPress={() => openCoach(s)}
+            accessibilityLabel={`${focusTitle(s.kind, s.focus)}, ${s.completed} moves, ${mmss(s.seconds)}`}
             style={{ flexDirection: 'row', alignItems: 'center', minHeight: 72, borderRadius: radius.card, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.hairline, overflow: 'hidden' }}
           >
             <View style={{ width: 8, alignSelf: 'stretch', backgroundColor: k.color }} />
             <View style={{ flex: 1, padding: 12 }}>
-              <Text variant="h2" style={{ fontSize: 24, lineHeight: 24 }}>{k.title} · {areaTitle(s.area)}</Text>
-              <Text variant="caption" color={colors.mutedText}>{s.completed} moves · {mmss(s.seconds)} · {dayLabel(s.at)}</Text>
+              <Text variant="h2" style={{ fontSize: 24, lineHeight: 24 }}>{focusTitle(s.kind, s.focus)}</Text>
+              <Text variant="caption" color={colors.mutedText}>{k.short} · {s.completed} moves · {mmss(s.seconds)} · {dayLabel(s.at)}</Text>
             </View>
             <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center', marginRight: 12 }}>
               <Check size={18} color={colors.ink} weight="bold" />

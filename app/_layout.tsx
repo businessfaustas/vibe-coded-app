@@ -42,8 +42,8 @@ export default function RootLayout() {
         <StatusBar style="auto" />
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.cream } }}>
           <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="area" />
-          <Stack.Screen name="routine" />
+          <Stack.Screen name="category" />
+          <Stack.Screen name="coach" />
           <Stack.Screen name="player" options={{ presentation: 'fullScreenModal', animation: 'fade', gestureEnabled: false }} />
           <Stack.Screen name="done" options={{ animation: 'fade', gestureEnabled: false }} />
           <Stack.Screen name="paywall" options={{ presentation: 'modal' }} />

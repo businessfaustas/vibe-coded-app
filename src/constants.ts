@@ -1,14 +1,14 @@
 /** Working name. Change it here and nowhere else (also update app.json for the store listing). */
-export const APP_NAME = 'PRIMER';
+export const APP_NAME = 'SIMPLY MOVE';
 
-export const TAGLINE = 'What should I do right before this workout?';
+export const TAGLINE = 'Sport without the complications.';
 
 export const DISCLAIMER =
-  'PRIMER is general fitness guidance, not medical advice. Check with a doctor before starting any exercise program. Stop if you feel pain, dizziness or anything unusual.';
+  'SIMPLY MOVE is general fitness guidance, not medical advice. Check with a doctor before starting any exercise program. Stop if you feel pain, dizziness or anything unusual.';
 
 export const PRICES = {
-  monthly: { id: 'primer_monthly', label: 'Monthly', price: '$4.99', period: 'month' },
-  yearly: { id: 'primer_yearly', label: 'Yearly', price: '$29.99', period: 'year', perMonth: '$2.50', savings: '50%' },
+  monthly: { id: 'simplymove_monthly', label: 'Monthly', price: '$4.99', period: 'month' },
+  yearly: { id: 'simplymove_yearly', label: 'Yearly', price: '$29.99', period: 'year', perMonth: '$2.50', savings: '50%' },
 } as const;
 
 /** Replace with real URLs before shipping. */

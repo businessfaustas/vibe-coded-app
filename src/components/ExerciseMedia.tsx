@@ -43,7 +43,7 @@ function Clip({ source, style, playing }: { source: number; style?: StyleProp<Vi
 }
 
 function Placeholder({ exercise, style, compact }: { exercise: Exercise; style?: StyleProp<ViewStyle>; compact?: boolean }) {
-  const k = KINDS[exercise.kind];
+  const k = KINDS[exercise.cats[0]];
   return (
     <View
       style={[{ overflow: 'hidden', backgroundColor: k.color, justifyContent: 'flex-end', padding: compact ? 8 : 20 }, style]}
