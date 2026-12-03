@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
 import { ColorTile } from '../../src/components/ColorTile';
@@ -13,10 +13,21 @@ import { PressableScale } from '../../src/components/PressableScale';
 import { Screen } from '../../src/components/Screen';
 import { SectionLabel } from '../../src/components/SectionLabel';
 import { Text } from '../../src/components/Text';
+import { WeekStrip } from '../../src/components/WeekStrip';
+import { coachLineOfTheDay, WHY_PRIME } from '../../src/data/coach';
+import { Chip } from '../../src/components/Chip';
 import { countFor, FEATURED, KIND_ORDER, KINDS } from '../../src/data/catalog';
-import type { Kind } from '../../src/data/types';
+import type { Area, Kind } from '../../src/data/types';
 import { useAppStore } from '../../src/store/useAppStore';
 import { colors, HIT, radius, SCREEN_PADDING } from '../../src/theme';
+
+const DAYS: { label: string; area: Area }[] = [
+  { label: 'Leg day', area: 'legs' },
+  { label: 'Push day', area: 'chest' },
+  { label: 'Pull day', area: 'back' },
+  { label: 'Run', area: 'legs' },
+  { label: 'Core', area: 'core' },
+];
 
 const TILE_ICON: Record<Kind, typeof Flame> = { warmup: Flame, home: Barbell, cooldown: Wind };
 const TILE_TITLE: Record<Kind, string> = { warmup: 'Warm\nup', home: 'Home\nworkout', cooldown: 'Cool\ndown' };
@@ -26,6 +37,8 @@ export default function Home() {
   const reduced = useReducedMotion();
   const recent = useAppStore((s) => s.recent[0]);
   const isPro = useAppStore((s) => s.isPro);
+  const sessions = useAppStore((s) => s.sessions);
+  const coach = coachLineOfTheDay();
 
   const enter = (i: number) => (reduced ? undefined : FadeInDown.delay(i * 60).duration(320));
 
@@ -85,6 +98,15 @@ export default function Home() {
       </View>
 
       <View style={{ paddingHorizontal: SCREEN_PADDING }}>
+        {/* COACH */}
+        <Animated.View entering={enter(1)} style={{ marginTop: 16, backgroundColor: colors.cobalt, borderRadius: radius.card, padding: 20, overflow: 'hidden' }}>
+          <Disc size={120} color={colors.coral} style={{ right: -40, bottom: -40 }} />
+          <Text variant="label" color={colors.lime}>Coach says</Text>
+          <Text variant="h1" color={colors.white} style={{ fontSize: 30, lineHeight: 30, marginTop: 8, paddingRight: 72 }}>
+            {coach}
+          </Text>
+        </Animated.View>
+
         {/* CONTINUE */}
         <Animated.View entering={enter(1)} style={{ marginTop: 16 }}>
           <SectionLabel title="Continue" action="View all" onAction={() => router.navigate('/saved')} />
@@ -130,6 +152,16 @@ export default function Home() {
           </View>
         </Animated.View>
 
+        {/* TRAINING TODAY */}
+        <Animated.View entering={enter(3)} style={{ marginTop: 16 }}>
+          <SectionLabel title="Training today?" />
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingRight: SCREEN_PADDING }} style={{ marginHorizontal: -SCREEN_PADDING, paddingLeft: SCREEN_PADDING }}>
+            {DAYS.map((d) => (
+              <Chip key={d.label} label={d.label} active={false} onPress={() => router.push({ pathname: '/routine', params: { kind: 'warmup', area: d.area } })} />
+            ))}
+          </ScrollView>
+        </Animated.View>
+
         {/* FEATURED */}
         <Animated.View entering={enter(3)} style={{ marginTop: 16 }}>
           <SectionLabel title="Featured" action="View all" onAction={() => router.navigate('/train')} />
@@ -140,6 +172,28 @@ export default function Home() {
             onPress={() => router.push({ pathname: '/routine', params: { kind: FEATURED.kind, area: FEATURED.area } })}
           />
         </Animated.View>
+
+        {/* WEEK */}
+        <View style={{ marginTop: 16 }}>
+          <SectionLabel title="This week" action="Stats" onAction={() => router.navigate('/profile')} />
+          <WeekStrip sessions={sessions} />
+        </View>
+
+        {/* WHY PRIME */}
+        <View style={{ marginTop: 16 }}>
+          <SectionLabel title="Why prime first" />
+          <View style={{ gap: 0 }}>
+            {WHY_PRIME.map((w, i) => (
+              <View key={w.title} style={{ flexDirection: 'row', gap: 16, paddingVertical: 16, borderTopWidth: 1, borderTopColor: colors.hairline }}>
+                <Text variant="hero" color={colors.coralText} style={{ fontSize: 40, lineHeight: 38, width: 44 }}>{i + 1}</Text>
+                <View style={{ flex: 1 }}>
+                  <Text variant="h2" style={{ fontSize: 24, lineHeight: 24 }}>{w.title}</Text>
+                  <Text variant="body" color={colors.mutedText} style={{ marginTop: 4 }}>{w.body}</Text>
+                </View>
+              </View>
+            ))}
+          </View>
+        </View>
       </View>
     </Screen>
   );
