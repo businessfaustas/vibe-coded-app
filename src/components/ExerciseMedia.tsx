@@ -2,6 +2,8 @@ import { VideoView, useVideoPlayer } from 'expo-video';
 import { useEffect } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { EXERCISE_VIDEOS } from '../data/media';
+import { motionFor } from '../data/motion';
+import { MotionFigure } from './MotionFigure';
 import { KINDS } from '../data/catalog';
 import type { Exercise } from '../data/types';
 import { colors } from '../theme';
@@ -19,9 +21,28 @@ interface Props {
 /** Looping MP4 when one is registered in data/media.ts, otherwise a designed colour-block placeholder. */
 export function ExerciseMedia({ exercise, style, compact, playing = true }: Props) {
   const source = EXERCISE_VIDEOS[exercise.id];
-  return source ? (
-    <Clip source={source} style={style} playing={playing} />
-  ) : (
+  const motion = motionFor(exercise.id);
+  const k = KINDS[exercise.cats[0]];
+  if (source) return <Clip source={source} style={style} playing={playing} />;
+  if (motion) {
+    return (
+      <View
+        style={[{ overflow: 'hidden', backgroundColor: k.color }, style]}
+        accessibilityLabel={`${exercise.name} animation`}
+      >
+        <CourtLines stroke={k.onColor === colors.ink ? 'rgba(20,32,26,0.12)' : colors.onDarkLine} court={!compact} />
+        <View style={{ flex: 1, padding: compact ? 4 : 16 }}>
+          <MotionFigure
+            motion={motion}
+            color={k.onColor}
+            accent={colors.lime}
+            playing={playing}
+          />
+        </View>
+      </View>
+    );
+  }
+  return (
     <Placeholder exercise={exercise} style={style} compact={compact} />
   );
 }
