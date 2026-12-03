@@ -13,7 +13,7 @@ import { getExercise } from '../src/data/catalog';
 import { buildSession, singleSession, type Session } from '../src/data/session';
 import { heavy, success, tap } from '../src/lib/haptics';
 import { parseConfig, parseString } from '../src/lib/params';
-import { MOTIVATION, pick, say, stopSpeaking } from '../src/lib/voice';
+import { MOTIVATION, pick, say, stopSpeaking, warmVoice } from '../src/lib/voice';
 import { useAppStore } from '../src/store/useAppStore';
 import { colors, HIT, radius, SCREEN_PADDING } from '../src/theme';
 
@@ -99,6 +99,10 @@ export default function Player() {
   }, [phase, idx, n, slot, enterWork, finish]);
 
   // One-second tick. Elapsed time only counts work and rest, and only while unpaused.
+  useEffect(() => {
+    warmVoice();
+  }, []);
+
   useEffect(() => {
     if (!session || paused) return;
     const t = setInterval(() => {
