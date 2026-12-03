@@ -1,6 +1,9 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Linking, Switch, View } from 'react-native';
+import { Chip } from '../../src/components/Chip';
+import { MonthCalendar } from '../../src/components/MonthCalendar';
+import { monthStart, sessionsSince, totals, mondayOf } from '../../src/lib/stats';
 import { Button } from '../../src/components/Button';
 import { Crown } from '../../src/components/Icon';
 import { PressableScale } from '../../src/components/PressableScale';
@@ -33,9 +36,10 @@ export default function Profile() {
   const setHaptics = useAppStore((s) => s.setHaptics);
   const clearHistory = useAppStore((s) => s.clearHistory);
   const [restoring, setRestoring] = useState(false);
+  const [period, setPeriod] = useState<'week' | 'month' | 'all'>('week');
 
-  const minutes = Math.round(sessions.reduce((s, x) => s + x.seconds, 0) / 60);
-  const moves = sessions.reduce((s, x) => s + x.completed, 0);
+  const scoped = period === 'all' ? sessions : sessionsSince(sessions, period === 'week' ? mondayOf() : monthStart());
+  const { sessions: nSessions, minutes, moves } = totals(scoped);
 
   const restore = async () => {
     setRestoring(true);
@@ -51,9 +55,14 @@ export default function Profile() {
         <HighlightWord>Stats</HighlightWord>
       </View>
 
+      <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
+        <Chip label="Week" active={period === 'week'} onPress={() => setPeriod('week')} />
+        <Chip label="Month" active={period === 'month'} onPress={() => setPeriod('month')} />
+        <Chip label="All time" active={period === 'all'} onPress={() => setPeriod('all')} />
+      </View>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         {[
-          { n: sessions.length, l: 'Sessions', bg: colors.forest, fg: colors.lime },
+          { n: nSessions, l: 'Sessions', bg: colors.forest, fg: colors.lime },
           { n: minutes, l: 'Minutes', bg: colors.cobalt, fg: colors.white },
           { n: moves, l: 'Moves', bg: colors.coral, fg: colors.white },
         ].map((s) => (
@@ -62,6 +71,11 @@ export default function Profile() {
             <Text variant="label" color={s.fg} style={{ fontSize: 11 }}>{s.l}</Text>
           </View>
         ))}
+      </View>
+
+      <View style={{ marginTop: 16 }}>
+        <SectionLabel title="Calendar" />
+        <MonthCalendar sessions={sessions} />
       </View>
 
       <View style={{ marginTop: 24 }}>

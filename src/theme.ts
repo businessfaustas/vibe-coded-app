@@ -35,6 +35,7 @@ export const fonts = {
   bodyMedium: 'Inter_500Medium',
   bodySemi: 'Inter_600SemiBold',
   bodyBold: 'Inter_700Bold',
+  hand: 'Caveat_700Bold',
 } as const;
 
 export const type = {

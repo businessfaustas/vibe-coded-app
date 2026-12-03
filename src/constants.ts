@@ -14,3 +14,6 @@ export const PRICES = {
 /** Replace with real URLs before shipping. */
 export const TERMS_URL = 'https://example.com/terms';
 export const PRIVACY_URL = 'https://example.com/privacy';
+
+/** Finished sessions per week that fill the goal ring. */
+export const WEEKLY_GOAL = 4;

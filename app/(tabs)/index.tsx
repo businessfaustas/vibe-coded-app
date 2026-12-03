@@ -16,6 +16,8 @@ import { Text } from '../../src/components/Text';
 import { WeekStrip } from '../../src/components/WeekStrip';
 import { coachLineOfTheDay, WHY_PRIME } from '../../src/data/coach';
 import { Chip } from '../../src/components/Chip';
+import { NextMoveGrid } from '../../src/components/NextMoveGrid';
+import { MoveOfTheDay, ProgressCard, RecentWorkouts, WeekChart } from '../../src/components/HomeSections';
 import { countFor, FEATURED, KIND_ORDER, KINDS } from '../../src/data/catalog';
 import type { Area, Kind } from '../../src/data/types';
 import { useAppStore } from '../../src/store/useAppStore';
@@ -162,6 +164,12 @@ export default function Home() {
           </ScrollView>
         </Animated.View>
 
+        {/* FIND YOUR NEXT MOVE */}
+        <View style={{ marginTop: 16 }}>
+          <SectionLabel title="Find your next move" action="View all" onAction={() => router.navigate('/train')} />
+          <NextMoveGrid isPro={isPro} />
+        </View>
+
         {/* FEATURED */}
         <Animated.View entering={enter(3)} style={{ marginTop: 16 }}>
           <SectionLabel title="Featured" action="View all" onAction={() => router.navigate('/train')} />
@@ -173,10 +181,31 @@ export default function Home() {
           />
         </Animated.View>
 
-        {/* WEEK */}
+        {/* PROGRESS */}
         <View style={{ marginTop: 16 }}>
-          <SectionLabel title="This week" action="Stats" onAction={() => router.navigate('/profile')} />
+          <SectionLabel title="Today's progress" action="Stats" onAction={() => router.navigate('/profile')} />
+          <ProgressCard sessions={sessions} />
+        </View>
+        <View style={{ marginTop: 8 }}>
           <WeekStrip sessions={sessions} />
+        </View>
+
+        {/* LAST 7 DAYS */}
+        <View style={{ marginTop: 16 }}>
+          <SectionLabel title="Last 7 days" />
+          <WeekChart sessions={sessions} />
+        </View>
+
+        {/* MOVE OF THE DAY */}
+        <View style={{ marginTop: 16 }}>
+          <SectionLabel title="Move of the day" />
+          <MoveOfTheDay />
+        </View>
+
+        {/* RECENT */}
+        <View style={{ marginTop: 16 }}>
+          <SectionLabel title="Recent workouts" action="View all" onAction={() => router.navigate('/saved')} />
+          <RecentWorkouts sessions={sessions} />
         </View>
 
         {/* WHY PRIME */}

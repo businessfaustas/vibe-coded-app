@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { View } from 'react-native';
 import { ArrowRight, Lock } from '../../src/components/Icon';
 import { CourtLines } from '../../src/components/CourtLines';
@@ -7,7 +8,12 @@ import { HighlightWord } from '../../src/components/HighlightWord';
 import { PressableScale } from '../../src/components/PressableScale';
 import { Screen } from '../../src/components/Screen';
 import { Text } from '../../src/components/Text';
-import { countFor, KIND_ORDER, KINDS } from '../../src/data/catalog';
+import { Chip } from '../../src/components/Chip';
+import { SectionLabel } from '../../src/components/SectionLabel';
+import { amountLabel, areaTitle, AREAS, countFor, KIND_ORDER, KINDS } from '../../src/data/catalog';
+import { EXERCISES } from '../../src/data/exercises';
+import { openExercise } from '../../src/lib/nav';
+import type { Area } from '../../src/data/types';
 import type { Kind } from '../../src/data/types';
 import { useAppStore } from '../../src/store/useAppStore';
 import { colors, radius } from '../../src/theme';
@@ -19,6 +25,8 @@ const DAYS = ['Leg', 'Push', 'Pull', 'Run'];
 
 export default function Train() {
   const isPro = useAppStore((s) => s.isPro);
+  const [area, setArea] = useState<Area | 'all'>('all');
+  const list = EXERCISES.filter((e) => area === 'all' || e.areas.includes(area));
 
   return (
     <Screen tabBar>
@@ -83,6 +91,33 @@ export default function Train() {
             </PressableScale>
           );
         })}
+      </View>
+
+      <View style={{ marginTop: 24 }}>
+        <SectionLabel title={`All exercises · ${list.length}`} />
+        <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
+          <Chip label="All" active={area === 'all'} onPress={() => setArea('all')} />
+          {AREAS.map((a) => (
+            <Chip key={a.id} label={a.title} active={area === a.id} onPress={() => setArea(a.id)} />
+          ))}
+        </View>
+        <View>
+          {list.map((e) => (
+            <PressableScale
+              key={e.id}
+              onPress={() => openExercise(e.id, e.kind)}
+              accessibilityLabel={`${e.name}, ${amountLabel(e)}`}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, borderTopWidth: 1, borderTopColor: colors.hairline }}
+            >
+              <View style={{ width: 8, height: 32, borderRadius: 4, backgroundColor: KINDS[e.kind].color }} />
+              <View style={{ flex: 1 }}>
+                <Text variant="h3" style={{ fontSize: 22, lineHeight: 22 }}>{e.name}</Text>
+                <Text variant="caption" color={colors.mutedText}>{KINDS[e.kind].title} · {e.areas.map(areaTitle).join(', ')}</Text>
+              </View>
+              <Text variant="bodyStrong">{amountLabel(e)}</Text>
+            </PressableScale>
+          ))}
+        </View>
       </View>
     </Screen>
   );

@@ -33,6 +33,12 @@ export default function RoutineScreen() {
   const all = useMemo(() => (kind && area ? getRoutine(kind, area) : []), [kind, area]);
   const list = useMemo(() => (filter === 'All' ? all : all.filter((e) => e.difficulty === filter)), [all, filter]);
 
+  const level = useMemo(() => {
+    if (all.length === 0) return '-';
+    const avg = all.reduce((n, e) => n + (e.difficulty === 'Easy' ? 1 : e.difficulty === 'Medium' ? 2 : 3), 0) / all.length;
+    return avg < 1.67 ? 'Easy' : avg < 2.34 ? 'Medium' : 'Hard';
+  }, [all]);
+
   useEffect(() => {
     if (kind && !isPro && KINDS[kind].pro) router.replace('/paywall');
   }, [kind, isPro]);
@@ -57,6 +63,19 @@ export default function RoutineScreen() {
           <Text variant="bodyL" color={colors.mutedText} style={{ marginTop: 12 }}>
             {list.length} {list.length === 1 ? 'move' : 'moves'} · about {list.length ? totalMinutes(list) : 0} min
           </Text>
+        </View>
+
+        <View style={{ flexDirection: 'row', marginTop: 20, borderRadius: radius.card, borderWidth: 1, borderColor: colors.hairline, backgroundColor: colors.card }}>
+          {[
+            { l: 'Moves', v: String(all.length) },
+            { l: 'Level', v: level },
+            { l: 'Time', v: `${all.length ? totalMinutes(all) : 0} min` },
+          ].map((c, i) => (
+            <View key={c.l} style={{ flex: 1, padding: 12, gap: 2, borderLeftWidth: i === 0 ? 0 : 1, borderLeftColor: colors.hairline }}>
+              <Text variant="label" color={colors.mutedText} style={{ fontSize: 11 }}>{c.l}</Text>
+              <Text variant="h2" style={{ fontSize: 26, lineHeight: 25 }}>{c.v}</Text>
+            </View>
+          ))}
         </View>
 
         <View style={{ flexDirection: 'row', gap: 8, marginVertical: 20, flexWrap: 'wrap' }}>
